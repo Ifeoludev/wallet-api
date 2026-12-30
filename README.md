@@ -26,7 +26,9 @@ directly, so I could write and understand the SQL myself).
 | `POST /transfers` | Send money: `{ "from_account_id", "to_account_id", "amount" }` |
 
 Deposits and transfers need an `Idempotency-Key` header. Amounts are in kobo
-or cents, so `"500000"` means ₦5,000.
+or cents, so `"500000"` means ₦5,000. If the two accounts in a transfer use
+different currencies, the amount is converted at the rate stored in the
+database.
 
 ## What I learned building it
 
