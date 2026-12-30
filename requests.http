@@ -1,0 +1,160 @@
+# Try the API by hand.
+# 1. Run `npm run dev` in a terminal.
+# 2. Install the VS Code extension "REST Client" (by Huachao Mao).
+# 3. Click "Send Request" above each request below, top to bottom.
+# Amounts are in kobo/cents: "500000" = ₦5,000.00
+
+@base = http://localhost:4000
+
+### 1. Create account A (NGN)
+# @name accountA
+POST {{base}}/accounts
+Content-Type: application/json
+
+{ "currency": "NGN" }
+
+### 2. Create account B (NGN)
+# @name accountB
+POST {{base}}/accounts
+Content-Type: application/json
+
+{ "currency": "NGN" }
+
+### 3. Deposit ₦5,000 into A
+POST {{base}}/accounts/{{accountA.response.body.id}}/deposits
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+
+{ "amount": "500000" }
+
+### 4. Transfer ₦1,200 from A to B
+POST {{base}}/transfers
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+
+{
+  "from_account_id": "{{accountA.response.body.id}}",
+  "to_account_id": "{{accountB.response.body.id}}",
+  "amount": "120000"
+}
+
+### 5. Check A's balance (should be 380000)
+GET {{base}}/accounts/{{accountA.response.body.id}}
+
+### 6. Check B's balance (should be 120000)
+GET {{base}}/accounts/{{accountB.response.body.id}}
+
+### ---------- Things that should FAIL ----------
+
+### 7. Transfer more than A has → 422 insufficient_funds
+POST {{base}}/transfers
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+
+{
+  "from_account_id": "{{accountA.response.body.id}}",
+  "to_account_id": "{{accountB.response.body.id}}",
+  "amount": "99999999"
+}
+
+### 8. Decimal amount → 400
+POST {{base}}/transfers
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+
+{
+  "from_account_id": "{{accountA.response.body.id}}",
+  "to_account_id": "{{accountB.response.body.id}}",
+  "amount": "12.50"
+}
+
+### 9. Transfer to yourself → 400
+POST {{base}}/transfers
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+
+{
+  "from_account_id": "{{accountA.response.body.id}}",
+  "to_account_id": "{{accountA.response.body.id}}",
+  "amount": "100"
+}
+
+### 10. Account that does not exist → 404
+GET {{base}}/accounts/999999
+
+### 11. Unsupported currency → 400
+POST {{base}}/accounts
+Content-Type: application/json
+
+{ "currency": "EUR" }
+
+### ---------- Safe retries ----------
+# Send 12 several times. The first moves ₦100; every repeat returns the SAME
+# reply with the header "Idempotent-Replayed: true" and moves nothing.
+# (To run it again from scratch, change the key.)
+
+### 12. Transfer ₦100 with a fixed key (click Send more than once)
+POST {{base}}/transfers
+Content-Type: application/json
+Idempotency-Key: demo-retry-key-1
+
+{
+  "from_account_id": "{{accountA.response.body.id}}",
+  "to_account_id": "{{accountB.response.body.id}}",
+  "amount": "10000"
+}
+
+### 13. Same key, different amount → 422 idempotency_key_reused
+POST {{base}}/transfers
+Content-Type: application/json
+Idempotency-Key: demo-retry-key-1
+
+{
+  "from_account_id": "{{accountA.response.body.id}}",
+  "to_account_id": "{{accountB.response.body.id}}",
+  "amount": "99"
+}
+
+### 14. No Idempotency-Key header → 400
+POST {{base}}/transfers
+Content-Type: application/json
+
+{
+  "from_account_id": "{{accountA.response.body.id}}",
+  "to_account_id": "{{accountB.response.body.id}}",
+  "amount": "100"
+}
+
+### ---------- Currency conversion ----------
+
+### 15. Create a USD account
+# @name accountUSD
+POST {{base}}/accounts
+Content-Type: application/json
+
+{ "currency": "USD" }
+
+### 16. Send ₦1,600 from A (NGN) to the USD account → it receives 100 cents ($1) at ₦1,600 = $1
+POST {{base}}/transfers
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+
+{
+  "from_account_id": "{{accountA.response.body.id}}",
+  "to_account_id": "{{accountUSD.response.body.id}}",
+  "amount": "160000"
+}
+
+### 17. Check the USD account (should be 100)
+GET {{base}}/accounts/{{accountUSD.response.body.id}}
+
+### 18. Too small to convert (₦0.01 is less than 1 cent) → 422 amount_too_small
+POST {{base}}/transfers
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+
+{
+  "from_account_id": "{{accountA.response.body.id}}",
+  "to_account_id": "{{accountUSD.response.body.id}}",
+  "amount": "1"
+}

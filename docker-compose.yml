@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:17
+    container_name: wallet-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: wallet
+      POSTGRES_PASSWORD: wallet
+      POSTGRES_DB: wallet
+    ports:
+      - "5440:5432" # 5440 on this PC: 5432-5435 are used by a Windows Postgres and other projects
+    volumes:
+      - wallet-data:/var/lib/postgresql/data
+
+volumes:
+  wallet-data:
