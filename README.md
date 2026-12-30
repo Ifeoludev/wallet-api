@@ -56,6 +56,13 @@ as live:
 - **Repeated webhooks** are safe. Paystack retries them, so each payment's
   reference is stored and a result is only applied once.
 
+I tested deposits end to end with a real Paystack test account: create a
+checkout, pay with a test card, verify, and the account was credited once.
+Withdrawals are tested against a fake Paystack server, because Paystack only
+allows payouts for registered businesses (my test account was refused with
+"You cannot initiate third party payouts as a starter business", and the money
+went back to the balance as it should).
+
 To try it, add your Paystack test secret key to `.env`. Paystack can't reach
 `localhost`, so either call the verify endpoint after paying, or use a tunnel
 like ngrok and set the webhook URL in your Paystack dashboard to

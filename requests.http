@@ -171,7 +171,8 @@ Content-Type: application/json
 ### 20. After paying: ask Paystack for the result (use this if the webhook can't reach localhost)
 POST {{base}}/payments/{{paystackDeposit.response.body.reference}}/verify
 
-### 21. Withdraw ₦1,000 to a bank account (test details from a Paystack guide; check their docs if refused)
+### 21. Withdraw ₦1,000 to a bank account (Paystack only allows payouts for registered businesses;
+###     on a starter account it's refused and the money goes back to the balance)
 # @name withdrawal
 POST {{base}}/accounts/{{accountA.response.body.id}}/withdrawals
 Content-Type: application/json
