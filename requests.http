@@ -158,3 +158,31 @@ Idempotency-Key: {{$guid}}
   "to_account_id": "{{accountUSD.response.body.id}}",
   "amount": "1"
 }
+
+### ---------- Paystack (needs PAYSTACK_SECRET_KEY in .env) ----------
+
+### 19. Start a ₦5,000 deposit → open authorization_url in a browser and pay with a test card
+# @name paystackDeposit
+POST {{base}}/accounts/{{accountA.response.body.id}}/paystack-deposits
+Content-Type: application/json
+
+{ "amount": "500000", "email": "test@example.com" }
+
+### 20. After paying: ask Paystack for the result (use this if the webhook can't reach localhost)
+POST {{base}}/payments/{{paystackDeposit.response.body.reference}}/verify
+
+### 21. Withdraw ₦1,000 to a bank account (test details from a Paystack guide; check their docs if refused)
+# @name withdrawal
+POST {{base}}/accounts/{{accountA.response.body.id}}/withdrawals
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+
+{
+  "amount": "100000",
+  "bank_code": "057",
+  "account_number": "1000000001",
+  "account_name": "Test User"
+}
+
+### 22. Check the withdrawal
+GET {{base}}/payments/{{withdrawal.response.body.reference}}

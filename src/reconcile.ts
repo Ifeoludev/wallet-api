@@ -67,6 +67,26 @@ const rules: Array<{ name: string; sql: string }> = [
       WHERE transfer_id IS NOT NULL
       GROUP BY transfer_id HAVING COUNT(*) > 1`,
   },
+  {
+    name: "a Paystack deposit is credited if and only if it succeeded",
+    sql: `
+      SELECT reference FROM payments
+      WHERE kind = 'deposit' AND (status = 'success') <> (transfer_id IS NOT NULL)`,
+  },
+  {
+    name: "every withdrawal took the money out of the balance",
+    sql: `SELECT reference FROM payments WHERE kind = 'withdrawal' AND transfer_id IS NULL`,
+  },
+  {
+    name: "the withdrawal hold equals the pending withdrawals",
+    sql: `
+      SELECT a.balance, p.total FROM accounts a
+      CROSS JOIN (
+        SELECT COALESCE(SUM(amount), 0)::bigint AS total FROM payments
+        WHERE kind = 'withdrawal' AND status = 'pending'
+      ) p
+      WHERE a.type = 'withdrawal_hold' AND a.balance <> p.total`,
+  },
 ];
 
 export async function reconcile(db: Db): Promise<ReconcileCheck[]> {

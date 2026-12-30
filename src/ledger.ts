@@ -3,7 +3,7 @@ import type { Rate } from "./rates";
 
 export async function recordTransfer(
   client: pg.PoolClient,
-  type: "deposit" | "transfer",
+  type: "deposit" | "transfer" | "withdrawal" | "withdrawal_settlement" | "withdrawal_refund",
   rate: Rate | null = null,
 ): Promise<bigint> {
   const result = await client.query<{ id: bigint }>(

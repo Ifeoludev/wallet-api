@@ -56,14 +56,15 @@ async function replay(client: pg.PoolClient, key: string, requestHash: string): 
   return { status: saved.response_code, body: saved.response_body };
 }
 
-// Business errors are saved as the key's answer. Anything else rolls back and frees the key.
+// Business errors are saved as the key's answer. Anything else, including a 5xx like
+// Paystack being down, rolls back and frees the key so the client can retry.
 async function runWork(client: pg.PoolClient, work: Work): Promise<Outcome> {
   await client.query("SAVEPOINT before_work");
   try {
     const { transferId, ...response } = await work(client);
     return { status: "succeeded", response, transferId: transferId ?? null };
   } catch (err) {
-    if (!(err instanceof AppError)) throw err;
+    if (!(err instanceof AppError) || err.status >= 500) throw err;
     await client.query("ROLLBACK TO SAVEPOINT before_work");
     return { status: "failed", response: { status: err.status, body: errorBody(err) }, transferId: null };
   }

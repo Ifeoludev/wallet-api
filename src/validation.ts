@@ -1,5 +1,6 @@
 import type { Currency } from "./accounts";
 import { ValidationError } from "./errors";
+import type { BankDetails } from "./payments";
 
 // ₦1 trillion / $1 trillion per request keeps balances far from the BIGINT limit.
 const MAX_AMOUNT = 100_000_000_000_000n;
@@ -29,6 +30,27 @@ export function parseIdempotencyKey(value: string | undefined): string {
     throw new ValidationError("Idempotency-Key header is required (1-255 characters)");
   }
   return key;
+}
+
+export function parseEmail(value: unknown): string {
+  if (typeof value !== "string" || value.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+    throw new ValidationError("email must be a valid email address");
+  }
+  return value;
+}
+
+export function parseBankDetails(body: Record<string, unknown> | undefined): BankDetails {
+  const { bank_code: bankCode, account_number: accountNumber, account_name: accountName } = body ?? {};
+  if (typeof bankCode !== "string" || !/^\d{3,9}$/.test(bankCode)) {
+    throw new ValidationError('bank_code must be a bank code, e.g. "057"');
+  }
+  if (typeof accountNumber !== "string" || !/^\d{10}$/.test(accountNumber)) {
+    throw new ValidationError("account_number must be a 10-digit account number");
+  }
+  if (typeof accountName !== "string" || !accountName.trim() || accountName.length > 100) {
+    throw new ValidationError("account_name is required (up to 100 characters)");
+  }
+  return { bankCode, accountNumber, accountName: accountName.trim() };
 }
 
 // Accepts "500000" or 500000; rejects decimals, negatives and unsafe numbers.

@@ -6,7 +6,7 @@ export type Currency = "NGN" | "USD";
 
 export type Account = {
   id: bigint;
-  type: "user" | "cash" | "conversion";
+  type: "user" | "cash" | "conversion" | "paystack" | "withdrawal_hold";
   currency: Currency;
   balance: bigint; // kobo or cents
   created_at: Date;
@@ -47,7 +47,7 @@ export async function lockAccounts(
 
 export async function systemAccountId(
   db: Db,
-  type: "cash" | "conversion",
+  type: Exclude<Account["type"], "user">,
   currency: Currency,
 ): Promise<bigint> {
   const result = await db.query<{ id: bigint }>(

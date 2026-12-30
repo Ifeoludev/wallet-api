@@ -16,8 +16,9 @@
     "test:conversion": "tsx --env-file=.env tests/conversion.ts",
     "test:errors": "tsx --env-file=.env tests/errors.ts",
     "test:load": "tsx --env-file=.env tests/load.ts",
-    "test": "npm run test:ledger && npm run test:atomicity && npm run test:concurrency && npm run test:idempotency && npm run test:conversion && npm run test:errors && npm run test:load",
-    "typecheck": "tsc"
+    "test": "npm run test:ledger && npm run test:atomicity && npm run test:concurrency && npm run test:idempotency && npm run test:conversion && npm run test:errors && npm run test:paystack && npm run test:load",
+    "typecheck": "tsc",
+    "test:paystack": "tsx --env-file=.env tests/paystack.ts"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
