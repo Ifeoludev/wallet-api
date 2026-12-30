@@ -81,10 +81,3 @@ npm test               # all tests
 npm run test:load      # the 100-request test
 npm run reconcile      # checks that all balances add up
 ```
-
-## What I'd like to add next
-
-- Login, so only the owner can use an account
-- Rate limiting, using my [rate limiter project](https://github.com/Ifeoludev/Distributed-rate-limiter)
-- Live exchange rates and more currencies
-- Withdrawals
