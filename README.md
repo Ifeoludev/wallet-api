@@ -8,6 +8,9 @@ arrive at the same time or a request is retried.
 Built with TypeScript, Node.js, Express and PostgreSQL (using the `pg` driver
 directly, so I could write and understand the SQL myself).
 
+I wrote about what I learned building this on Medium:
+[Building a Wallet API with Node and PostgreSQL: Ledgers, Locks and Currencies](https://medium.com/@ifeoluwaadeyemo05/building-a-wallet-api-with-node-and-postgresql-ledgers-locks-and-currencies-15c05ac3499c)
+
 ## What it does
 
 - Create NGN or USD accounts, deposit money and transfer between accounts
